@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  /* Amber phosphor terminal on warm graphite */
+  --color-tar: #16120c;
+  --color-graphite: #201a11;
+  --color-panel: #292217;
+  --color-amber: #ffb454;
+  --color-amber-hot: #e08a0e;
+  --color-cream: #f3ead7;
+  --color-cream-soft: #e6dac0;
+  --color-ash: #a89a83;
+  --color-ink: #241d12;
+  --color-ok: #79c07d;
+  --color-signal: #e5484d;
+  --color-hairline: #3a3022;
+
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-tar);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-tar);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scroll reveal — .reveal elements slide in when .is-visible is added */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phosphor glow for key amber elements */
+.glow {
+  text-shadow: 0 0 24px rgb(255 180 84 / 0.35);
+}
+
+/* Blinking cursor for the terminal hero */
+.cursor::after {
+  content: "▋";
+  animation: blink 1.1s steps(1) infinite;
+  color: var(--color-amber);
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .cursor::after {
+    animation: none;
+  }
+}
