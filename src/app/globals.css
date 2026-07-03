@@ -14,7 +14,11 @@
   --color-ok: #79c07d;
   --color-signal: #e5484d;
   --color-hairline: #3a3022;
+}
 
+/* Font tokens reference next/font variables set on <body>, so they must be
+   inlined into utilities rather than resolved at :root. */
+@theme inline {
   --font-display: var(--font-archivo), system-ui, sans-serif;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;

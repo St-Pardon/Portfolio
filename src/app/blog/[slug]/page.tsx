@@ -24,6 +24,9 @@ export default async function BlogPostPage({ params }: Params) {
   const post = await getPost(slug);
   if (!post) notFound();
 
+  // the page renders its own title — drop a leading H1 from the markdown
+  const content = post.content.replace(/^#\s+.+\n+/, "");
+
   return (
     <div>
       <SiteHeader />
@@ -55,7 +58,7 @@ export default async function BlogPostPage({ params }: Params) {
             [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:bg-graphite [&_pre]:p-4
             [&_strong]:text-cream"
         >
-          <ReactMarkdown>{post.content}</ReactMarkdown>
+          <ReactMarkdown>{content}</ReactMarkdown>
         </article>
 
         <p className="mt-14 border-t border-hairline pt-6 font-mono text-sm">
