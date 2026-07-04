@@ -55,7 +55,7 @@ export function TraceRail({ hops }: { hops: Hop[] }) {
       <div className="relative pl-4">
         <div className="absolute top-1 bottom-1 left-0 w-px bg-hairline" />
         <div
-          className="absolute top-1 left-0 w-px bg-amber transition-[height] duration-200"
+          className="absolute top-1 left-0 w-px bg-accent transition-[height] duration-200"
           style={{ height: `${Math.min(progress * 100, 100)}%` }}
         />
         <ol className="space-y-5 font-mono text-[11px] tracking-wider">
@@ -65,7 +65,7 @@ export function TraceRail({ hops }: { hops: Hop[] }) {
                 href={`#${hop.id}`}
                 className={`block transition-colors ${
                   i === active
-                    ? "text-amber glow"
+                    ? "text-accent glow"
                     : i < active
                       ? "text-ash"
                       : "text-ash/50 hover:text-ash"

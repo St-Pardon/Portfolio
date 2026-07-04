@@ -33,7 +33,7 @@ export function ContactForm() {
   }
 
   const inputStyle =
-    "w-full border border-hairline bg-graphite px-3 py-2.5 text-cream outline-none placeholder:text-ash/60 focus:border-amber";
+    "w-full border border-hairline bg-graphite px-3 py-2.5 text-fg outline-none placeholder:text-ash/60 focus:border-accent";
 
   if (status === "sent") {
     return (
@@ -84,7 +84,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="bg-amber px-6 py-3 font-semibold text-tar transition-colors hover:bg-amber-hot disabled:opacity-60"
+        className="bg-accent px-6 py-3 font-semibold text-tar transition-colors hover:bg-accent-hot disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Send message"}
       </button>

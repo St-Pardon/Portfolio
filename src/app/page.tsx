@@ -23,7 +23,7 @@ const hops: Hop[] = [
 
 function Eyebrow({ hop, text }: { hop: string; text: string }) {
   return (
-    <p className="font-mono text-xs tracking-[0.25em] text-amber uppercase">
+    <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">
       <span className="text-ash">[{hop}]</span> {text}
     </p>
   );
@@ -50,21 +50,21 @@ export default async function Home() {
 
       {/* header */}
       <header className="mx-auto flex max-w-4xl items-center justify-between px-6 pt-6">
-        <span className="font-mono text-sm text-amber">st—pardon</span>
+        <span className="font-mono text-sm text-accent">st—pardon</span>
         <nav className="flex items-center gap-5 font-mono text-xs tracking-wider text-ash uppercase">
-          <a href="#db" className="hover:text-amber">
+          <a href="#db" className="hover:text-accent">
             work
           </a>
-          <Link href="/blog" className="hover:text-amber">
+          <Link href="/blog" className="hover:text-accent">
             writing
           </Link>
-          <a href="#ok" className="hover:text-amber">
+          <a href="#ok" className="hover:text-accent">
             contact
           </a>
           {profile.resumeUrl && (
             <a
               href={profile.resumeUrl}
-              className="border border-amber px-3 py-1.5 text-amber hover:bg-amber hover:text-tar"
+              className="border border-accent px-3 py-1.5 text-accent hover:bg-accent hover:text-tar"
             >
               résumé
             </a>
@@ -78,10 +78,10 @@ export default async function Home() {
         className="mx-auto flex min-h-[92vh] max-w-4xl flex-col justify-center px-6"
       >
         <TypedCommand command="curl -X GET https://st-pardon.dev/onyedikachi" />
-        <h1 className="font-display mt-8 text-5xl font-black tracking-tight text-cream uppercase sm:text-7xl">
+        <h1 className="font-display mt-8 text-5xl font-black tracking-tight text-fg uppercase sm:text-7xl">
           Onyedikachi
           <br />
-          <span className="text-amber glow">Onu</span>
+          <span className="text-accent glow">Onu</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg text-ash">
           {profile.headline ??
@@ -100,10 +100,10 @@ export default async function Home() {
       </section>
 
       {/* hop 1 — dns: who answers */}
-      <section id="dns" className="bg-cream text-ink">
+      <section id="dns" className="bg-inverse text-inverse-ink">
         <div className="mx-auto max-w-4xl px-6 py-24">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.25em] text-amber-hot uppercase">
+            <p className="font-mono text-xs tracking-[0.25em] text-inverse-accent uppercase">
               [dns] resolved · who answers this domain
             </p>
             <h2 className="font-display mt-4 text-4xl font-black tracking-tight uppercase">
@@ -122,7 +122,7 @@ export default async function Home() {
                 {profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="border border-ink/20 px-3 py-1 font-mono text-xs"
+                    className="border border-inverse-ink/20 px-3 py-1 font-mono text-xs"
                   >
                     {skill}
                   </span>
@@ -137,7 +137,7 @@ export default async function Home() {
       <section id="auth" className="mx-auto max-w-4xl px-6 py-24">
         <Reveal>
           <Eyebrow hop="auth" text="401 → 200 · credentials verified" />
-          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-cream uppercase">
+          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-fg uppercase">
             Papers, please
           </h2>
         </Reveal>
@@ -151,8 +151,8 @@ export default async function Home() {
                 ? profile.certifications
                 : fallbackProfile.certifications
               ).map((cert) => (
-                <li key={cert.name} className="border-l-2 border-amber pl-4">
-                  <p className="font-semibold text-cream">{cert.name}</p>
+                <li key={cert.name} className="border-l-2 border-accent pl-4">
+                  <p className="font-semibold text-fg">{cert.name}</p>
                   <p className="font-mono text-xs text-ash">
                     {cert.issuer}
                     {cert.year ? ` · ${cert.year}` : ""}
@@ -168,7 +168,7 @@ export default async function Home() {
             <ul className="mt-4 space-y-4">
               {profile.education.map((edu) => (
                 <li key={edu.school} className="border-l-2 border-hairline pl-4">
-                  <p className="font-semibold text-cream">{edu.degree}</p>
+                  <p className="font-semibold text-fg">{edu.degree}</p>
                   <p className="font-mono text-xs text-ash">
                     {edu.school}
                     {edu.end ? ` · ${edu.end}` : ""}
@@ -185,7 +185,7 @@ export default async function Home() {
         <div className="mx-auto max-w-4xl px-6 py-24">
           <Reveal>
             <Eyebrow hop="svc" text="service mesh · where the request has worked" />
-            <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-cream uppercase">
+            <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-fg uppercase">
               Services in production
             </h2>
           </Reveal>
@@ -193,11 +193,11 @@ export default async function Home() {
             {profile.experience.map((job, i) => (
               <Reveal key={`${job.company}-${job.role}`} delay={i * 80}>
                 <article className="grid gap-4 md:grid-cols-[180px_1fr]">
-                  <p className="font-mono text-xs text-amber">
+                  <p className="font-mono text-xs text-accent">
                     {monthSpan(job.start, job.end, job.current)}
                   </p>
                   <div>
-                    <h3 className="text-xl font-bold text-cream">
+                    <h3 className="text-xl font-bold text-fg">
                       {job.role}{" "}
                       <span className="font-normal text-ash">
                         @ {job.company}
@@ -211,9 +211,9 @@ export default async function Home() {
                         {job.highlights.map((highlight) => (
                           <li
                             key={highlight}
-                            className="flex gap-2 text-sm text-cream-soft"
+                            className="flex gap-2 text-sm text-fg-soft"
                           >
-                            <span className="text-amber">›</span>
+                            <span className="text-accent">›</span>
                             {highlight}
                           </li>
                         ))}
@@ -231,16 +231,16 @@ export default async function Home() {
       <section id="db" className="mx-auto max-w-4xl px-6 py-24">
         <Reveal>
           <Eyebrow hop="db" text="query returned rows · selected work" />
-          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-cream uppercase">
+          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-fg uppercase">
             Results from the database
           </h2>
         </Reveal>
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
           {projects.map((project, i) => (
             <Reveal key={project._id} delay={i * 60}>
-              <article className="flex h-full flex-col border border-hairline bg-graphite p-5 transition-colors hover:border-amber">
+              <article className="flex h-full flex-col border border-hairline bg-graphite p-5 transition-colors hover:border-accent">
                 <div className="flex items-baseline justify-between">
-                  <h3 className="text-lg font-bold text-cream">
+                  <h3 className="text-lg font-bold text-fg">
                     {project.title}
                   </h3>
                   <span className="font-mono text-[10px] tracking-widest text-ash uppercase">
@@ -251,7 +251,7 @@ export default async function Home() {
                   {project.description}
                 </p>
                 {project.stack.length > 0 && (
-                  <p className="mt-3 font-mono text-xs text-amber">
+                  <p className="mt-3 font-mono text-xs text-accent">
                     {project.stack.slice(0, 5).join(" · ")}
                   </p>
                 )}
@@ -259,7 +259,7 @@ export default async function Home() {
                   {project.codeUrl && (
                     <a
                       href={project.codeUrl}
-                      className="text-cream underline decoration-hairline underline-offset-4 hover:decoration-amber"
+                      className="text-fg underline decoration-hairline underline-offset-4 hover:decoration-accent"
                     >
                       source
                     </a>
@@ -267,7 +267,7 @@ export default async function Home() {
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
-                      className="text-cream underline decoration-hairline underline-offset-4 hover:decoration-amber"
+                      className="text-fg underline decoration-hairline underline-offset-4 hover:decoration-accent"
                     >
                       live
                     </a>
@@ -281,7 +281,7 @@ export default async function Home() {
           <p className="mt-8 font-mono text-sm">
             <Link
               href="/projects"
-              className="text-amber underline underline-offset-4"
+              className="text-accent underline underline-offset-4"
             >
               SELECT * FROM projects; →
             </Link>
@@ -295,7 +295,7 @@ export default async function Home() {
           <div className="mx-auto max-w-4xl px-6 py-24">
             <Reveal>
               <Eyebrow hop="logs" text="tail -f · recent writing" />
-              <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-cream uppercase">
+              <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-fg uppercase">
                 From the logs
               </h2>
             </Reveal>
@@ -304,7 +304,7 @@ export default async function Home() {
                 <Reveal key={post._id} delay={i * 80}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="block border-l-2 border-hairline pl-5 transition-colors hover:border-amber"
+                    className="block border-l-2 border-hairline pl-5 transition-colors hover:border-accent"
                   >
                     <p className="font-mono text-xs text-ash">
                       {post.publishedAt
@@ -315,7 +315,7 @@ export default async function Home() {
                         : ""}
                       {post.tags.length > 0 && ` · ${post.tags.join(", ")}`}
                     </p>
-                    <h3 className="mt-1 text-xl font-bold text-cream">
+                    <h3 className="mt-1 text-xl font-bold text-fg">
                       {post.title}
                     </h3>
                     {post.excerpt && (
@@ -336,7 +336,7 @@ export default async function Home() {
             <span className="text-ash">[200]</span>{" "}
             <span className="text-ok">OK · response delivered</span>
           </p>
-          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-cream uppercase">
+          <h2 className="font-display mt-4 text-4xl font-black tracking-tight text-fg uppercase">
             Your turn to send a request
           </h2>
           <p className="mt-4 max-w-lg text-ash">
@@ -351,24 +351,24 @@ export default async function Home() {
           <Reveal delay={200}>
             <div className="space-y-3 font-mono text-sm">
               {socials.github && (
-                <a href={socials.github} className="block text-ash hover:text-amber">
+                <a href={socials.github} className="block text-ash hover:text-accent">
                   ↗ github
                 </a>
               )}
               {socials.linkedin && (
-                <a href={socials.linkedin} className="block text-ash hover:text-amber">
+                <a href={socials.linkedin} className="block text-ash hover:text-accent">
                   ↗ linkedin
                 </a>
               )}
               {socials.twitter && (
-                <a href={socials.twitter} className="block text-ash hover:text-amber">
+                <a href={socials.twitter} className="block text-ash hover:text-accent">
                   ↗ twitter / x
                 </a>
               )}
               {socials.email && (
                 <a
                   href={`mailto:${socials.email}`}
-                  className="block text-ash hover:text-amber"
+                  className="block text-ash hover:text-accent"
                 >
                   ↗ email
                 </a>
@@ -376,7 +376,7 @@ export default async function Home() {
               {profile.resumeUrl && (
                 <a
                   href={profile.resumeUrl}
-                  className="block text-ash hover:text-amber"
+                  className="block text-ash hover:text-accent"
                 >
                   ↗ résumé
                 </a>
@@ -391,7 +391,7 @@ export default async function Home() {
           <p>© {new Date().getFullYear()} Onyedikachi Onu · st—pardon</p>
           <p>
             content served by{" "}
-            <span className="text-amber">Folium</span> · self-hosted headless
+            <span className="text-accent">Folium</span> · self-hosted headless
             CMS
           </p>
         </div>

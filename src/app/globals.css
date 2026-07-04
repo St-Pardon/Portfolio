@@ -1,19 +1,109 @@
 @import "tailwindcss";
 
-@theme {
-  /* Amber phosphor terminal on warm graphite */
-  --color-tar: #16120c;
-  --color-graphite: #201a11;
-  --color-panel: #292217;
-  --color-amber: #ffb454;
-  --color-amber-hot: #e08a0e;
-  --color-cream: #f3ead7;
-  --color-cream-soft: #e6dac0;
-  --color-ash: #a89a83;
-  --color-ink: #241d12;
-  --color-ok: #79c07d;
-  --color-signal: #e5484d;
-  --color-hairline: #3a3022;
+/* ============================================================
+   Theme tokens — four phosphors, one token set.
+   The active theme is [data-theme] on <html>; amber is the
+   default and doubles as the fallback for unknown values.
+   ============================================================ */
+:root,
+[data-theme="amber"] {
+  /* amber phosphor — warm terminal on graphite */
+  --tar: #16120c;
+  --graphite: #201a11;
+  --panel: #292217;
+  --accent: #ffb454;
+  --accent-hot: #e08a0e;
+  --fg: #f3ead7;
+  --fg-soft: #e6dac0;
+  --ash: #a89a83;
+  --ok: #79c07d;
+  --signal: #e5484d;
+  --hairline: #3a3022;
+  --inverse-bg: #f3ead7;
+  --inverse-ink: #241d12;
+  --inverse-accent: #e08a0e;
+  --glow: rgb(255 180 84 / 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="green"] {
+  /* green crt — classic P1 phosphor */
+  --tar: #0a0f0a;
+  --graphite: #111811;
+  --panel: #182117;
+  --accent: #6ce87f;
+  --accent-hot: #34c452;
+  --fg: #e2eedb;
+  --fg-soft: #cfe0c6;
+  --ash: #8fa78c;
+  --ok: #6ce87f;
+  --signal: #ff6b5e;
+  --hairline: #243322;
+  --inverse-bg: #e0ecd6;
+  --inverse-ink: #122012;
+  --inverse-accent: #1f7c35;
+  --glow: rgb(108 232 127 / 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="paper"] {
+  /* paper tty — daylight printout; the request on tractor-feed */
+  --tar: #f3eedd;
+  --graphite: #eae3cb;
+  --panel: #e2dabd;
+  --accent: #b04a24;
+  --accent-hot: #8a3413;
+  --fg: #2a2317;
+  --fg-soft: #41382a;
+  --ash: #6d6350;
+  --ok: #396f44;
+  --signal: #b03030;
+  --hairline: #d3c9a8;
+  --inverse-bg: #2a2317;
+  --inverse-ink: #f3eedd;
+  --inverse-accent: #e8955c;
+  --glow: rgb(176 74 36 / 0.18);
+  color-scheme: light;
+}
+
+[data-theme="glacier"] {
+  /* glacier — cold cyan crt */
+  --tar: #0a1014;
+  --graphite: #101a20;
+  --panel: #152229;
+  --accent: #79deea;
+  --accent-hot: #3aa8bd;
+  --fg: #e3edee;
+  --fg-soft: #cfe0e2;
+  --ash: #8ba3ab;
+  --ok: #7ee0a3;
+  --signal: #ff6b5e;
+  --hairline: #20313a;
+  --inverse-bg: #ddedef;
+  --inverse-ink: #122228;
+  --inverse-accent: #177888;
+  --glow: rgb(121 222 234 / 0.35);
+  color-scheme: dark;
+}
+
+/* Tailwind color utilities resolve through the runtime theme vars,
+   so every text-*/bg-*/border-* re-skins when [data-theme] changes.
+   Kept inline so utilities emit var(--…) instead of a snapshot. */
+@theme inline {
+  --color-tar: var(--tar);
+  --color-graphite: var(--graphite);
+  --color-panel: var(--panel);
+  --color-accent: var(--accent);
+  --color-accent-hot: var(--accent-hot);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-ash: var(--ash);
+  --color-ok: var(--ok);
+  --color-signal: var(--signal);
+  --color-hairline: var(--hairline);
+  --color-inverse: var(--inverse-bg);
+  --color-inverse-ink: var(--inverse-ink);
+  --color-inverse-accent: var(--inverse-accent);
 }
 
 /* Font tokens reference next/font variables set on <body>, so they must be
@@ -25,14 +115,17 @@
 }
 
 body {
-  background: var(--color-tar);
-  color: var(--color-cream);
+  background: var(--tar);
+  color: var(--fg);
   font-family: var(--font-sans);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
 }
 
 ::selection {
-  background: var(--color-amber);
-  color: var(--color-tar);
+  background: var(--accent);
+  color: var(--tar);
 }
 
 html {
@@ -52,16 +145,16 @@ html {
   transform: none;
 }
 
-/* Phosphor glow for key amber elements */
+/* Phosphor glow for key accent elements */
 .glow {
-  text-shadow: 0 0 24px rgb(255 180 84 / 0.35);
+  text-shadow: 0 0 24px var(--glow);
 }
 
 /* Blinking cursor for the terminal hero */
 .cursor::after {
   content: "▋";
   animation: blink 1.1s steps(1) infinite;
-  color: var(--color-amber);
+  color: var(--accent);
 }
 @keyframes blink {
   50% {
@@ -80,5 +173,8 @@ html {
   }
   .cursor::after {
     animation: none;
+  }
+  body {
+    transition: none;
   }
 }

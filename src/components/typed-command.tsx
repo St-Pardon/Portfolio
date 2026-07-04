@@ -22,7 +22,7 @@ export function TypedCommand({ command }: { command: string }) {
   }, [command]);
 
   return (
-    <p className="font-mono text-sm text-amber sm:text-base">
+    <p className="font-mono text-sm text-accent sm:text-base">
       <span className="text-ash">$ </span>
       <span className={done ? "" : "cursor"}>{command.slice(0, shown)}</span>
       {done && <span className="cursor" />}
