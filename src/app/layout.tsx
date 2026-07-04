@@ -4,8 +4,9 @@ import { Analytics } from "@/components/analytics";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import "./globals.css";
 
-/** Restores the saved theme before first paint so there is no flash. */
-const themeInitScript = `(function(){try{var t=localStorage.getItem("st-pardon-theme");if(t&&["amber","green","paper","glacier"].indexOf(t)>-1){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
+/** Restores the saved theme choice before first paint so there is no
+ *  flash; `system` resolves via the OS scheme (dark→amber, light→paper). */
+const themeInitScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem("st-pardon-theme");if(t==="system"||["amber","green","paper","glacier"].indexOf(t)>-1){d.setAttribute("data-theme",t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"amber":"paper"):t);d.setAttribute("data-theme-choice",t)}}catch(e){}})();`;
 
 const archivo = Archivo({
   subsets: ["latin"],
