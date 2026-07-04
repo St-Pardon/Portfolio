@@ -9,6 +9,7 @@ import {
   getProfile,
   getProjects,
 } from "@/lib/folium";
+import { slugify } from "@/lib/slugify";
 import type { Profile } from "@/lib/types";
 
 const hops: Hop[] = [
@@ -64,6 +65,7 @@ export default async function Home() {
           {profile.resumeUrl && (
             <a
               href={profile.resumeUrl}
+              data-track="resume"
               className="border border-accent px-3 py-1.5 text-accent hover:bg-accent hover:text-tar"
             >
               résumé
@@ -238,7 +240,11 @@ export default async function Home() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
           {projects.map((project, i) => (
             <Reveal key={project._id} delay={i * 60}>
-              <article className="flex h-full flex-col border border-hairline bg-graphite p-5 transition-colors hover:border-accent">
+              <article
+                data-track="project"
+                data-track-slug={slugify(project.title)}
+                className="flex h-full flex-col border border-hairline bg-graphite p-5 transition-colors hover:border-accent"
+              >
                 <div className="flex items-baseline justify-between">
                   <h3 className="text-lg font-bold text-fg">
                     {project.title}
@@ -376,6 +382,7 @@ export default async function Home() {
               {profile.resumeUrl && (
                 <a
                   href={profile.resumeUrl}
+                  data-track="resume"
                   className="block text-ash hover:text-accent"
                 >
                   ↗ résumé

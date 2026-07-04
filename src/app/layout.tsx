@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Analytics } from "@/components/analytics";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import "./globals.css";
 
@@ -57,6 +58,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
         <ThemeSwitcher />
+        <Analytics />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { getProjects } from "@/lib/folium";
+import { slugify } from "@/lib/slugify";
 
 export const metadata = {
   title: "Projects — Onyedikachi Onu",
@@ -31,6 +32,8 @@ export default async function ProjectsPage() {
             {projects.map((project) => (
               <article
                 key={project._id}
+                data-track="project"
+                data-track-slug={slugify(project.title)}
                 className="flex h-full flex-col border border-hairline bg-graphite p-5 transition-colors hover:border-accent"
               >
                 <div className="flex items-baseline justify-between">
