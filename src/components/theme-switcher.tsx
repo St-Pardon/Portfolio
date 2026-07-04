@@ -240,7 +240,12 @@ export function ThemeSwitcher() {
     <div ref={rootRef}>
       <div className={`statusline${typed !== null ? " typing" : ""}`}>
         <span className="seg session">st—pardon</span>
-        <span className="seg path">{pathname}</span>
+        {/* /_not-found is prerendered with its internal pathname; the real
+            URL differs on the client, so suppress the text mismatch or React
+            discards the hydration (wiping the pre-paint theme attributes). */}
+        <span className="seg path" suppressHydrationWarning>
+          {pathname}
+        </span>
         <span className="grow" />
         <span className="divider" />
         <button
