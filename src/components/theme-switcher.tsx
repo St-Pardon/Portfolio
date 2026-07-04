@@ -29,10 +29,36 @@ export const THEMES = [
 ] as const;
 
 type ThemeId = (typeof THEMES)[number]["id"];
+type ChoiceId = ThemeId | "system";
 
+/** `system` follows the OS scheme: dark → amber, light → paper. */
+export const SYSTEM_CHOICE = {
+  id: "system" as const,
+  desc: "follows os · amber / paper",
+  // split swatches: amber half over paper half
+  sw: THEMES[0].sw.map(
+    (dark, i) => `linear-gradient(135deg, ${dark} 50%, ${THEMES[2].sw[i]} 50%)`,
+  ),
+};
+
+const CHOICES = [...THEMES, SYSTEM_CHOICE];
+
+function systemResolution(): ThemeId {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "amber"
+    : "paper";
+}
+
+/** Resolved theme — what the page is actually painted with. */
 function currentTheme(): ThemeId {
   const t = document.documentElement.getAttribute("data-theme");
   return THEMES.some((x) => x.id === t) ? (t as ThemeId) : "amber";
+}
+
+/** The user's pick — a named theme or `system` (set pre-paint). */
+function currentChoice(): ChoiceId {
+  const c = document.documentElement.getAttribute("data-theme-choice");
+  return c === "system" ? "system" : currentTheme();
 }
 
 function prefersReducedMotion() {
@@ -59,7 +85,8 @@ function Swatch({ colors }: { colors: readonly string[] }) {
  */
 export function ThemeSwitcher() {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<ThemeId>("amber");
+  const [choice, setChoice] = useState<ChoiceId>("amber");
+  const [resolved, setResolved] = useState<ThemeId>("amber");
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
   const [clock, setClock] = useState("--:--");
@@ -68,10 +95,15 @@ export function ThemeSwitcher() {
   const busy = useRef(false);
 
   // adopt whatever the pre-paint script restored
-  useEffect(() => setTheme(currentTheme()), []);
+  useEffect(() => {
+    setChoice(currentChoice());
+    setResolved(currentTheme());
+  }, []);
 
-  const apply = useCallback((id: ThemeId) => {
-    document.documentElement.setAttribute("data-theme", id);
+  const apply = useCallback((id: ChoiceId) => {
+    const next = id === "system" ? systemResolution() : id;
+    document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.setAttribute("data-theme-choice", id);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, id);
     } catch {
@@ -82,14 +114,33 @@ export function ThemeSwitcher() {
       void document.body.offsetWidth;
       document.body.classList.add("blip");
     }
-    setTheme(id);
+    setChoice(id);
+    setResolved(next);
   }, []);
+
+  // in system mode, follow live OS scheme changes while the page is open
+  useEffect(() => {
+    if (choice !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      const next = mq.matches ? "amber" : "paper";
+      document.documentElement.setAttribute("data-theme", next);
+      if (!prefersReducedMotion()) {
+        document.body.classList.remove("blip");
+        void document.body.offsetWidth;
+        document.body.classList.add("blip");
+      }
+      setResolved(next);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [choice]);
 
   /** Types `theme set <id>` into the status line, then applies. */
   const choose = useCallback(
-    (id: ThemeId) => {
+    (id: ChoiceId) => {
       setOpen(false);
-      if (id === currentTheme() || busy.current) return;
+      if (id === currentChoice() || busy.current) return;
       if (prefersReducedMotion()) {
         apply(id);
         return;
@@ -128,8 +179,8 @@ export function ThemeSwitcher() {
       ) {
         const el = document.activeElement;
         if (el && /input|textarea|select/i.test(el.tagName)) return;
-        const idx = THEMES.findIndex((t) => t.id === currentTheme());
-        choose(THEMES[(idx + 1) % THEMES.length].id);
+        const idx = CHOICES.findIndex((t) => t.id === currentChoice());
+        choose(CHOICES[(idx + 1) % CHOICES.length].id);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -179,7 +230,11 @@ export function ThemeSwitcher() {
     next?.focus();
   };
 
-  const active = THEMES.find((t) => t.id === theme) ?? THEMES[0];
+  const isSystem = choice === "system";
+  const activeSw = isSystem
+    ? SYSTEM_CHOICE.sw
+    : (THEMES.find((t) => t.id === choice) ?? THEMES[0]).sw;
+  const label = isSystem ? `system(${resolved})` : choice;
 
   return (
     <div ref={rootRef}>
@@ -196,9 +251,9 @@ export function ThemeSwitcher() {
           onClick={() => setOpen((v) => !v)}
         >
           <span className="swatch" aria-hidden>
-            <Swatch colors={active.sw} />
+            <Swatch colors={activeSw} />
           </span>
-          theme: <span className="name">{active.id}</span>
+          theme: <span className="name">{label}</span>
           <span className="tkey">[t]</span>
         </button>
         <span className="divider" />
@@ -225,15 +280,15 @@ export function ThemeSwitcher() {
           <span className="ps1">$</span> theme --list
         </div>
         <div>
-          {THEMES.map((t) => (
+          {CHOICES.map((t) => (
             <button
               key={t.id}
               type="button"
               role="menuitemradio"
-              aria-checked={t.id === theme}
+              aria-checked={t.id === choice}
               onClick={() => choose(t.id)}
             >
-              <span className="mark">{t.id === theme ? "●" : ""}</span>
+              <span className="mark">{t.id === choice ? "●" : ""}</span>
               <span className="sw" aria-hidden>
                 <Swatch colors={t.sw} />
               </span>
