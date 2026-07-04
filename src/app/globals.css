@@ -118,6 +118,7 @@ body {
   background: var(--tar);
   color: var(--fg);
   font-family: var(--font-sans);
+  padding-bottom: 64px; /* room for the status line */
   transition:
     background 0.25s ease,
     color 0.25s ease;
@@ -162,6 +163,209 @@ html {
   }
 }
 
+/* ============================================================
+   Theme switcher — tmux-style status line pinned to the bottom
+   ============================================================ */
+.statusline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+  background: var(--graphite);
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ash);
+  transition: background 0.25s ease;
+}
+.statusline .seg {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.statusline .session {
+  background: var(--accent);
+  color: var(--tar);
+  font-weight: 500;
+}
+.statusline .path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.statusline .grow {
+  flex: 1;
+}
+.statusline .divider {
+  width: 1px;
+  background: var(--hairline);
+  margin: 6px 0;
+}
+.seg.theme-seg {
+  cursor: pointer;
+  gap: 8px;
+  user-select: none;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+.seg.theme-seg:hover {
+  background: var(--panel);
+  color: var(--fg);
+}
+.seg.theme-seg .swatch {
+  display: flex;
+  gap: 2px;
+}
+.seg.theme-seg .swatch i {
+  width: 8px;
+  height: 8px;
+  display: block;
+}
+.seg.theme-seg .name {
+  color: var(--fg);
+}
+.seg.theme-seg .tkey {
+  opacity: 0.6;
+}
+.statusline .clock {
+  color: var(--ash);
+}
+
+/* typed-command takeover of the status line */
+.statusline.typing .seg,
+.statusline.typing .grow,
+.statusline.typing .divider {
+  display: none;
+}
+.statusline .typeline {
+  display: none;
+  align-items: center;
+  padding: 0 14px;
+  width: 100%;
+  font-family: var(--font-mono);
+  color: var(--fg);
+}
+.statusline.typing .typeline {
+  display: flex;
+}
+.typeline .ps1 {
+  color: var(--accent);
+  margin-right: 8px;
+}
+.typeline .caret {
+  border-left: 1.5px solid var(--accent);
+  margin-left: 1px;
+  animation: blink 1.1s steps(1) infinite;
+  align-self: center;
+  height: 14px;
+}
+
+/* theme menu — terminal list */
+.theme-menu {
+  position: fixed;
+  right: 12px;
+  bottom: 42px;
+  z-index: 60;
+  width: min(340px, calc(100vw - 24px));
+  background: var(--graphite);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  display: none;
+}
+.theme-menu.open {
+  display: block;
+}
+.theme-menu .mhead {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ash);
+}
+.theme-menu .ps1 {
+  color: var(--accent);
+}
+.theme-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  padding: 11px 14px;
+  color: var(--fg);
+  font: inherit;
+  border-bottom: 1px solid var(--hairline);
+}
+.theme-menu button:last-child {
+  border-bottom: none;
+}
+.theme-menu button:hover,
+.theme-menu button:focus-visible {
+  background: var(--panel);
+  outline: none;
+}
+.theme-menu .mark {
+  width: 12px;
+  color: var(--accent);
+}
+.theme-menu .sw {
+  display: flex;
+  gap: 3px;
+}
+.theme-menu .sw i {
+  width: 11px;
+  height: 11px;
+  display: block;
+  border: 1px solid rgb(128 128 128 / 0.35);
+}
+.theme-menu .tname {
+  flex: 1;
+}
+.theme-menu .tdesc {
+  color: var(--ash);
+  font-size: 11px;
+}
+.theme-menu .mfoot {
+  padding: 8px 14px;
+  color: var(--ash);
+  font-size: 10.5px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* crt blip on theme apply */
+@keyframes crt-blip {
+  0% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  30% {
+    opacity: 0.92;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+body.blip {
+  animation: crt-blip 0.28s steps(2) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -175,6 +379,15 @@ html {
     animation: none;
   }
   body {
+    transition: none;
+  }
+  body.blip {
+    animation: none;
+  }
+  .typeline .caret {
+    animation: none;
+  }
+  .statusline {
     transition: none;
   }
 }

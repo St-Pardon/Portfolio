@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import "./globals.css";
+
+/** Restores the saved theme before first paint so there is no flash. */
+const themeInitScript = `(function(){try{var t=localStorage.getItem("st-pardon-theme");if(t&&["amber","green","paper","glacier"].indexOf(t)>-1){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -46,11 +50,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="amber" suppressHydrationWarning>
       <body
         className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable} antialiased`}
       >
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
+        <ThemeSwitcher />
       </body>
     </html>
   );
