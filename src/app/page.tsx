@@ -64,11 +64,11 @@ export default async function Home() {
           </a>
           {profile.resumeUrl && (
             <a
-              href={profile.resumeUrl}
+              href="/resume"
               data-track="resume"
               className="border border-accent px-3 py-1.5 text-accent hover:bg-accent hover:text-tar"
             >
-              résumé
+              résumé ↓
             </a>
           )}
         </nav>
@@ -381,11 +381,11 @@ export default async function Home() {
               )}
               {profile.resumeUrl && (
                 <a
-                  href={profile.resumeUrl}
+                  href="/resume"
                   data-track="resume"
                   className="block text-ash hover:text-accent"
                 >
-                  ↗ résumé
+                  ↓ résumé
                 </a>
               )}
             </div>
