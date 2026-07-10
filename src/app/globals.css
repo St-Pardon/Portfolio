@@ -87,7 +87,7 @@
 }
 
 /* Tailwind color utilities resolve through the runtime theme vars,
-   so every text-*/bg-*/border-* re-skins when [data-theme] changes.
+   so every text-*, bg-* and border-* re-skins when [data-theme] changes.
    Kept inline so utilities emit var(--…) instead of a snapshot. */
 @theme inline {
   --color-tar: var(--tar);
