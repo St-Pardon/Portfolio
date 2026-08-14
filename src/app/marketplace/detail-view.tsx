@@ -1,7 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { MarketplaceListing } from "@/lib/folium";
+
+/** POST /api/v1/marketplace/checkout response shape. */
+interface CheckoutResult {
+  order?: { _id?: string; status?: string };
+  /** Full read-only key — revealed exactly once. */
+  key?: string;
+  payment?: {
+    reference?: string;
+    authorizationUrl?: string | null;
+    provider?: string;
+  };
+  hostedSiteId?: string | null;
+}
 
 /* Stylised preview screens — the design's not-to-scale plates, regenerated
    per listing. Real screenshots land with bundle rendering. */
@@ -107,9 +121,128 @@ export function Gallery({ listing }: { listing: MarketplaceListing }) {
 }
 
 export function BuyPanel({ listing }: { listing: MarketplaceListing }) {
+  const router = useRouter();
   const free = listing.price <= 0;
   const [fulfil, setFulfil] = useState<"hosted" | "export">("hosted");
   const sold = listing.stats?.purchases ?? 0;
+
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [result, setResult] = useState<CheckoutResult | null>(null);
+
+  async function checkout() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/marketplace/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listingId: listing._id, fulfillment: fulfil }),
+      });
+      if (res.status === 401) {
+        // Not signed in — bounce to login, then straight back here.
+        router.push(`/login?redirect=/marketplace/${listing._id}`);
+        return;
+      }
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        const msg = j?.message
+          ? Array.isArray(j.message)
+            ? j.message.join(", ")
+            : String(j.message)
+          : `Checkout failed (${res.status})`;
+        throw new Error(msg);
+      }
+      const data = (await res.json()) as CheckoutResult;
+      setResult(data);
+      // Live rails: hand off to the Paystack hosted page. Mock mode returns
+      // no URL — the order stays pending until rails are configured.
+      if (data.payment?.authorizationUrl) {
+        window.location.href = data.payment.authorizationUrl;
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Checkout failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result) {
+    return (
+      <aside className="buy" aria-label="Checkout started">
+        <div className="plate buy-plate">
+          <div className="buy-price">
+            <div className="amt">
+              {free ? "Free" : `$${listing.price}`}
+              <em>one-time</em>
+            </div>
+            <div className="lic">Order {result.order?._id?.slice(-8) ?? ""} · pending</div>
+          </div>
+          <div className="buy-body">
+            <span className="label">Read-only key — shown once</span>
+            <code
+              style={{
+                display: "block",
+                fontFamily: "var(--mono)",
+                fontSize: 12,
+                background: "var(--paper-deep)",
+                border: "1px solid var(--rule-faint)",
+                padding: "10px 12px",
+                wordBreak: "break-all",
+                marginBottom: 12,
+              }}
+            >
+              {result.key ?? "—"}
+            </code>
+            <p className="buy-note">
+              {result.payment?.provider === "mock" ? (
+                <>
+                  <b>Dev mode —</b> no payment rails are configured, so the order
+                  stays <b>pending</b> and nothing was charged. Configure{" "}
+                  <b>PAYSTACK_SECRET_KEY</b> on the backend for live checkout.
+                </>
+              ) : result.payment?.authorizationUrl ? (
+                <>
+                  <b>Redirecting…</b> complete the payment on the provider page,
+                  then find the order under your purchases.
+                </>
+              ) : (
+                <>
+                  Order created. Track it under your purchases; the key above is{" "}
+                  <b>the only time it is shown</b>.
+                </>
+              )}
+            </p>
+            {result.hostedSiteId ? (
+              <p className="buy-note">
+                <b>Hosting —</b> your subdomain is provisioning; health appears
+                in purchases shortly.
+              </p>
+            ) : null}
+            <a className="btn btn-primary buy-cta" href="/dashboard/marketplace/purchases">
+              View your purchases
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+              </svg>
+            </a>
+          </div>
+          <div className="buy-foot">
+            <span className="fchk">
+              <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8">
+                <path d="M12 2.5l7 2.5v6c0 4.6-3 8-7 10.5C8 19 5 15.6 5 11V5z" />
+                <path d="M8.5 12l2.5 2.5L16 9" />
+              </svg>
+              Read-only key
+            </span>
+            <span className="sep" aria-hidden="true">·</span>
+            <span>single-use</span>
+            <span className="sep" aria-hidden="true">·</span>
+            <span>revealed once</span>
+          </div>
+        </div>
+      </aside>
+    );
+  }
 
   return (
     <aside className="buy" aria-label={`Purchase ${listing.title}`}>
@@ -171,15 +304,27 @@ export function BuyPanel({ listing }: { listing: MarketplaceListing }) {
             </div>
           </div>
 
-          <span className="btn btn-primary buy-cta" aria-disabled="true" title="Checkout opens with the buyer dashboard sign-in">
-            {fulfil === "hosted" ? "Host it on Folium" : "Get the code"}
+          <button
+            type="button"
+            className="btn btn-primary buy-cta"
+            onClick={checkout}
+            disabled={busy}
+            style={busy ? { opacity: 0.6, cursor: "wait" } : undefined}
+          >
+            {busy
+              ? "Creating order…"
+              : fulfil === "hosted"
+                ? "Host it on Folium"
+                : "Get the code"}
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
-          </span>
+          </button>
+          {err ? (
+            <p className="buy-note" style={{ color: "#b03030" }}>{err}</p>
+          ) : null}
           <p className="buy-note">
-            <b>Heads up —</b> buyer checkout opens with the dashboard sign-in
-            (landing next). Either way it renders through a <b>read-only</b>{" "}
-            key, so a leaked key only reads what your portfolio already shows in
-            public. Single-use license.
+            <b>Heads up —</b> you will sign in if you have not already. Either
+            way it renders through a <b>read-only</b> key, so a leaked key only
+            reads what your portfolio already shows in public. Single-use license.
           </p>
 
           <div className="buy-sub">
