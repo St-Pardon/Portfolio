@@ -1,0 +1,160 @@
+/* Buyer purchases — ported from the approved mockup
+   plans/2026-07-10-folium-marketplace/designs/marketplace-buyer-purchases.html
+   (render-preview column omitted until design screenshots exist). */
+.pf {
+  --s1: #141c16;
+  --s2: #1a251d;
+  --line: rgba(226, 238, 213, 0.07);
+  --line-strong: rgba(226, 238, 213, 0.13);
+  --ink: #eff1e8;
+  --ink2: #b9c3b0;
+  --ink3: #84907d;
+  --ink4: #5a6656;
+  --moss: #a4c465;
+  --moss-ink: #b9d383;
+  --moss-dim: rgba(164, 196, 101, 0.14);
+  --moss-line: rgba(164, 196, 101, 0.32);
+  --sap-ink: #e4b83f;
+  --sap-dim: rgba(217, 165, 20, 0.13);
+  --sap-line: rgba(217, 165, 20, 0.32);
+  --crit: #f27d72;
+  --crit-ink: #f5988f;
+  --glow: 0 0 1px rgba(164, 196, 101, 0.9), 0 0 9px rgba(164, 196, 101, 0.45);
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pf * { box-sizing: border-box; }
+.pf h1, .pf h2, .pf h3, .pf p { margin: 0; }
+.pf button { font: inherit; cursor: pointer; }
+.pf a { text-decoration: none; }
+
+.pf .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+.pf .pagehead h1 { font-family: var(--mono); font-weight: 600; font-size: 26px; }
+.pf .pagehead .sub { font-size: 13px; color: var(--ink3); margin-top: 6px; }
+.pf .pagehead .sub b { color: var(--ink2); font-weight: 600; }
+.pf .browse { font-size: 13px; font-weight: 600; color: var(--moss-ink); }
+
+.pf .folios { display: flex; flex-direction: column; gap: 20px; }
+.pf .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.pf .c8 { grid-column: span 8; }
+.pf .c4 { grid-column: span 4; }
+.pf .c12 { grid-column: span 12; }
+@media (max-width: 900px) { .pf .c8, .pf .c4 { grid-column: span 12; } }
+
+.pf .folio {
+  background: var(--s1); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(238, 243, 228, 0.035); overflow: hidden; min-width: 0;
+}
+.pf .folio.hosted.live {
+  border-color: rgba(164, 196, 101, 0.22);
+  box-shadow: inset 0 1px 0 rgba(238, 243, 228, 0.05), 0 0 34px -14px rgba(164, 196, 101, 0.4);
+}
+.pf .folio-body { padding: 20px 22px 18px; min-width: 0; }
+
+.pf .folio-top { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.pf .ftitle { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pf .ftitle h2 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf .badge-host, .pf .badge-self {
+  font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  border-radius: 5px; padding: 2px 7px; white-space: nowrap;
+}
+.pf .badge-host { color: var(--moss-ink); background: var(--moss-dim); border: 1px solid var(--moss-line); }
+.pf .badge-self { color: var(--ink2); background: var(--s2); border: 1px solid var(--line-strong); }
+
+.pf .stat-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pf .stat-pill.ok { color: var(--moss-ink); }
+.pf .stat-pill.wait { color: var(--sap-ink); }
+.pf .stat-pill.bad { color: var(--crit-ink); }
+.pf .stat-pill.quiet { color: var(--ink3); font-size: 12px; font-weight: 550; }
+.pf .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.pf .dot.glow { background: var(--moss); box-shadow: var(--glow); animation: pf-pulse 3.2s ease-in-out infinite; }
+.pf .dot.ring { background: transparent; box-shadow: inset 0 0 0 1.7px currentColor; }
+@keyframes pf-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .pf .dot.glow { animation: none; } }
+
+.pf .by { font-size: 12.5px; color: var(--ink3); margin-bottom: 15px; }
+.pf .by b { color: var(--ink2); font-weight: 600; }
+
+.pf .urlbar { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; flex-wrap: wrap; }
+.pf .url {
+  flex: 1; min-width: 180px; font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--ink);
+  background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pf .btn-open {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; border: 0;
+  background: var(--moss); color: #131a09; font-weight: 650; font-size: 12.5px;
+  border-radius: 8px; padding: 8px 13px; transition: filter 0.15s;
+}
+.pf .btn-open:hover { filter: brightness(1.07); }
+.pf .btn-ghost, .pf .act {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  border: 1px solid var(--line-strong); color: var(--ink2); font-size: 12.5px; font-weight: 550;
+  border-radius: 8px; padding: 7px 12px; background: var(--s1); transition: background 0.15s, color 0.15s;
+}
+.pf .btn-ghost:hover, .pf .act:hover { background: var(--s2); color: var(--ink); }
+.pf .act[aria-pressed="true"] { background: var(--s2); color: var(--ink); }
+.pf .act.warn { border-color: var(--sap-line); color: var(--sap-ink); }
+.pf .act:disabled { opacity: 0.55; cursor: default; }
+.pf svg.i { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+.pf .keyrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+.pf .klabel { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink4); }
+.pf .keychip {
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--ink2);
+  background: var(--s2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.pf .keychip .ro {
+  font-size: 8.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--moss-ink); background: var(--moss-dim); border-radius: 4px; padding: 1px 5px;
+}
+.pf .keychip.revealed { color: var(--ink); border-color: var(--moss-line); }
+.pf .tag-note { font-family: var(--mono); font-size: 10.5px; color: var(--ink3); }
+.pf .tag-note.auto { color: var(--moss-ink); }
+
+.pf .note { border-radius: 9px; padding: 10px 12px; margin-bottom: 16px; }
+.pf .note p { font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+.pf .note.moss { background: var(--moss-dim); border: 1px solid var(--moss-line); }
+.pf .note.moss b { color: var(--moss-ink); font-weight: 600; }
+.pf .note.quiet { background: var(--s2); border: 1px solid var(--line); }
+.pf .note.quiet b { color: var(--ink); font-weight: 600; }
+.pf .note.sap { background: var(--sap-dim); border: 1px solid var(--sap-line); }
+.pf .note.sap b { color: var(--sap-ink); font-weight: 600; }
+
+.pf .bundle {
+  display: flex; align-items: center; gap: 11px;
+  background: var(--s2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-bottom: 15px;
+}
+.pf .bfile { font-family: var(--mono); font-size: 12.5px; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.pf .bmeta { font-family: var(--mono); font-size: 10.5px; color: var(--ink4); margin-top: 2px; }
+
+.pf .folio-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); }
+.pf .live-msg { font-family: var(--mono); font-size: 11px; color: var(--ink3); }
+
+.pf .guide { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(9, 13, 10, 0.5); padding: 14px 16px; }
+.pf .guide h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 10px; }
+.pf .guide ol { margin: 0; padding-left: 18px; list-style: decimal; display: grid; gap: 10px; font-size: 12.5px; color: var(--ink2); }
+.pf .guide li::marker { color: var(--ink4); font-family: var(--mono); font-size: 11px; }
+.pf .guide code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+.pf .guide pre {
+  margin: 6px 0 0; padding: 9px 11px; border-radius: 7px; background: var(--s2); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.pf .guide a { color: var(--moss-ink); font-weight: 500; }
+
+.pf .folio-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; text-align: center;
+  border: 1.5px dashed var(--line-strong); border-radius: 14px; background: transparent; color: var(--ink);
+  padding: 30px 24px; min-height: 100%; transition: background 0.15s, border-color 0.15s;
+}
+.pf .folio-empty:hover { background: var(--s1); border-color: var(--moss-line); }
+.pf .folio-empty .plus {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center; color: var(--moss-ink); font-size: 22px; line-height: 1;
+}
+.pf .folio-empty h3 { font-size: 15.5px; font-weight: 600; }
+.pf .folio-empty p { font-size: 12.5px; color: var(--ink3); max-width: 260px; }
+.pf .folio-empty .catlink { font-size: 12.5px; font-weight: 600; color: var(--moss-ink); }
