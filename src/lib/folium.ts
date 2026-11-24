@@ -32,63 +32,6 @@ export const getPosts = (query = "?limit=20&sort=-publishedAt") =>
 export const getPost = (slug: string) =>
   fetchPublic<BlogPost>(`/posts/${encodeURIComponent(slug)}`);
 
-/* ---- Marketplace (anonymous public catalog) ---- */
-
-export interface MarketplaceListing {
-  _id: string;
-  designId: string;
-  sellerId: string;
-  title: string;
-  category?: string;
-  tags?: string[];
-  price: number;
-  license?: string;
-  takeRate?: number;
-  status: string;
-  stats: { views: number; purchases: number };
-  featured?: boolean;
-  rating?: { value: number; count: number } | null;
-  previewUrl?: string;
-  createdAt: string;
-}
-
-export interface MarketplaceCatalog {
-  data: MarketplaceListing[];
-  meta: { total: number; page: number; limit: number };
-}
-
-const EMPTY_CATALOG: MarketplaceCatalog = {
-  data: [],
-  meta: { total: 0, page: 1, limit: 50 },
-};
-
-/** Public catalog — anonymous, no API key. */
-export async function getMarketplaceListings(): Promise<MarketplaceCatalog> {
-  try {
-    const res = await fetch(`${API}/api/v1/marketplace/listings?limit=50`, {
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) return EMPTY_CATALOG;
-    return ((await res.json()) as MarketplaceCatalog) ?? EMPTY_CATALOG;
-  } catch {
-    return EMPTY_CATALOG;
-  }
-}
-
-export async function getMarketplaceListing(
-  id: string,
-): Promise<MarketplaceListing | null> {
-  try {
-    const res = await fetch(`${API}/api/v1/marketplace/listings/${id}`, {
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as MarketplaceListing;
-  } catch {
-    return null;
-  }
-}
-
 /** Minimal fallback so the site stays presentable when the API is unreachable. */
 export const fallbackProfile: Profile = {
   displayName: "Onyedikachi Onu",
