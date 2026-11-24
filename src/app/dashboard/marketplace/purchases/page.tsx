@@ -200,6 +200,42 @@ export default async function BuyerPurchasesPage() {
                 >
                   {st.label}
                 </span>
+
+                {o.status === "completed" && o.fulfillment === "export" && (
+                  <a
+                    href={`/api/marketplace/purchases/${o._id}/download`}
+                    download
+                    style={{
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: 10,
+                      fontWeight: 600,
+                      textTransform: "uppercase",
+                      letterSpacing: ".08em",
+                      color: "#e8f0e4",
+                      border: "1px solid #24301f",
+                      background: "#0b100d",
+                      borderRadius: 6,
+                      padding: "6px 10px",
+                      textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 2v8M4.8 6.9 8 10.1l3.2-3.2M3 13h10" />
+                    </svg>
+                    Download bundle
+                  </a>
+                )}
               </div>
             );
           })}
