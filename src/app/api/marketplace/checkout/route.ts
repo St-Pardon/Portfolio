@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectCrossOrigin } from "@/lib/same-origin";
 
 const API = process.env.FOLIUM_API_URL ?? "http://localhost:3000";
 
@@ -9,6 +10,9 @@ const API = process.env.FOLIUM_API_URL ?? "http://localhost:3000";
  * full read-only key, revealed exactly once.
  */
 export async function POST(req: NextRequest) {
+  const refused = rejectCrossOrigin(req);
+  if (refused) return refused;
+
   const token = req.cookies.get("folium_token")?.value;
   if (!token) {
     return NextResponse.json({ message: "Not signed in" }, { status: 401 });
