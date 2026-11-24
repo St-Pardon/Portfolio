@@ -1,257 +1,245 @@
+import Link from "next/link";
 import { fetchWithSession } from "@/lib/session";
+import { FolioControls, UrlBar } from "./folio-controls";
+import "./purchases.css";
 
 export const dynamic = "force-dynamic";
 
-interface PurchaseOrder {
+/** GET /api/v1/marketplace/my-purchases row (never carries a full key). */
+interface Purchase {
   _id: string;
-  listingId: string;
-  buyerId: string;
-  sellerId: string;
   amount: number;
-  platformTake?: number;
-  sellerNet?: number;
   status: "pending" | "completed" | "refunded" | "failed";
   fulfillment: "hosted" | "export";
-  hostedSiteId?: string;
   createdAt: string;
+  paidAt?: string;
+  listing: { _id: string; title: string; category: string | null } | null;
+  seller: { displayName: string; handle: string } | null;
+  key: { maskedKey: string; scope: string; revoked: boolean; lastUsedAt: string | null } | null;
+  site: {
+    subdomain: string;
+    url: string;
+    status: "provisioning" | "live" | "unhealthy" | "suspended" | "decommissioned";
+    health: "healthy" | "unhealthy" | "unknown";
+    lastCheckedAt: string | null;
+  } | null;
 }
 
-const usd = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n ?? 0);
+/** Public API base handed to self-hosters (falls back to the server-side URL). */
+const PUBLIC_API = process.env.FOLIUM_PUBLIC_API_URL ?? process.env.FOLIUM_API_URL ?? "https://api.folium.site";
 
-const STATUS_STYLE: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  pending: { label: "Pending", color: "#d9a514", bg: "rgba(217,165,20,.12)", border: "rgba(217,165,20,.4)" },
-  completed: { label: "Live", color: "#a4c465", bg: "rgba(164,196,101,.12)", border: "rgba(164,196,101,.4)" },
-  refunded: { label: "Refunded", color: "#9db497", bg: "rgba(157,180,151,.1)", border: "rgba(157,180,151,.3)" },
-  failed: { label: "Failed", color: "#e8a097", bg: "rgba(232,160,151,.1)", border: "rgba(232,160,151,.4)" },
+const day = (iso?: string) =>
+  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+const ago = (iso: string | null) => {
+  if (!iso) return null;
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const h = Math.round(mins / 60);
+  return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 };
 
-export default async function BuyerPurchasesPage() {
-  const orders =
-    (await fetchWithSession<PurchaseOrder[]>("/api/v1/marketplace/my-purchases")) ?? [];
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "design";
 
-  const hosted = orders.filter((o) => o.fulfillment === "hosted").length;
-  const exportCount = orders.length - hosted;
+/** One status pill per card: order state first, then hosted-site state. */
+function statusOf(p: Purchase): { label: string; tone: "ok" | "wait" | "bad" | "quiet"; glow?: boolean; ring?: boolean } {
+  if (p.status === "pending") return { label: "Awaiting payment", tone: "wait" };
+  if (p.status === "failed") return { label: "Payment failed", tone: "bad" };
+  if (p.status === "refunded") return { label: "Refunded", tone: "quiet", ring: true };
+  if (p.fulfillment === "export") return { label: "Not monitored", tone: "quiet", ring: true };
+  switch (p.site?.status) {
+    case "live":
+      return p.site.health === "unhealthy"
+        ? { label: "Unhealthy", tone: "bad" }
+        : { label: "Live", tone: "ok", glow: true };
+    case "unhealthy":
+      return { label: "Unhealthy", tone: "bad" };
+    case "provisioning":
+      return { label: "Setting up", tone: "wait" };
+    case "suspended":
+      return { label: "Suspended", tone: "bad" };
+    default:
+      return { label: "Offline", tone: "quiet", ring: true };
+  }
+}
+
+function Folio({ p }: { p: Purchase }) {
+  const hosted = p.fulfillment === "hosted";
+  const paid = p.status === "completed";
+  const st = statusOf(p);
+  const title = p.listing?.title ?? `Order #${p._id.slice(-8)}`;
+  const checked = ago(p.site?.lastCheckedAt ?? null);
 
   return (
-    <div>
-      <h1
-        style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontWeight: 600,
-          fontSize: 26,
-          margin: 0,
-        }}
-      >
-        Your purchases
-      </h1>
-      <p
-        style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: 11.5,
-          color: "#9db497",
-          margin: "6px 0 28px",
-        }}
-      >
-        Designs you own · hosted sites and export licenses
-      </p>
+    <article
+      className={`folio ${hosted ? "hosted" : "self"}${hosted && st.glow ? " live" : ""}`}
+      aria-label={`${title}: ${hosted ? "platform-hosted" : "self-hosted"}, ${st.label.toLowerCase()}`}
+    >
+      <div className="folio-body">
+        <div className="folio-top">
+          <div className="ftitle">
+            <h2>{title}</h2>
+            <span className={hosted ? "badge-host" : "badge-self"}>
+              {hosted ? "Platform-hosted" : "Self-hosted"}
+            </span>
+          </div>
+          <span className={`stat-pill ${st.tone}`}>
+            <span className={`dot${st.glow ? " glow" : ""}${st.ring ? " ring" : ""}`} />
+            {st.label}
+          </span>
+        </div>
+        <p className="by">
+          {p.seller && (
+            <>
+              By <b>{p.seller.displayName}</b> ·{" "}
+            </>
+          )}
+          {p.listing?.category && <>{p.listing.category.toLowerCase()} · </>}
+          {hosted ? "bought" : "exported"} {day(p.paidAt ?? p.createdAt)}
+        </p>
 
-      {/* statstrip */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 32 }}>
-        {[
-          { label: "Designs owned", value: String(orders.length) },
-          { label: "Hosted sites", value: String(hosted) },
-          { label: "Export licenses", value: String(exportCount) },
-        ].map((s) => (
-          <div
-            key={s.label}
-            style={{
-              background: "#10160f",
-              border: "1px solid #24301f",
-              borderRadius: 8,
-              padding: "14px 16px",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9.5,
-                textTransform: "uppercase",
-                letterSpacing: ".11em",
-                color: "#9db497",
-                marginBottom: 8,
-              }}
-            >
-              {s.label}
-            </div>
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 24,
-                fontWeight: 500,
-              }}
-            >
-              {s.value}
+        {hosted && p.site && p.status !== "failed" && (
+          <UrlBar url={p.site.url} live={paid && p.site.status === "live"} />
+        )}
+
+        {!hosted && paid && (
+          <div className="bundle">
+            <div>
+              <div className="bfile">{slug(title)}.zip</div>
+              <div className="bmeta">Static bundle · single-use license</div>
             </div>
           </div>
-        ))}
-      </div>
+        )}
 
-      {/* folio cards */}
-      {orders.length === 0 ? (
-        <div
-          style={{
-            border: "1px dashed #24301f",
-            borderRadius: 8,
-            padding: "48px 24px",
-            textAlign: "center",
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 12,
-            color: "#9db497",
-          }}
-        >
-          No purchases yet — the catalogue is one click away.
-        </div>
-      ) : (
-        <div style={{ display: "grid", gap: 14 }}>
-          {orders.map((o) => {
-            const st = STATUS_STYLE[o.status] ?? STATUS_STYLE.pending;
-            return (
-              <div
-                key={o._id}
-                style={{
-                  background: "#10160f",
-                  border: "1px solid #24301f",
-                  borderRadius: 8,
-                  padding: "18px 20px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 18,
-                  flexWrap: "wrap",
-                }}
-              >
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 14,
-                      fontWeight: 600,
-                    }}
-                  >
-                    Order #{o._id.slice(-8)}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 11,
-                      color: "#9db497",
-                      marginTop: 4,
-                    }}
-                  >
-                    listing · {o.listingId.slice(-6)} ·{" "}
-                    {new Date(o.createdAt).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </div>
-                </div>
-
-                <span
-                  style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10,
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: ".08em",
-                    color: "#9db497",
-                    border: "1px solid #24301f",
-                    background: "#0b100d",
-                    borderRadius: 6,
-                    padding: "6px 10px",
-                  }}
-                >
-                  {o.fulfillment}
-                </span>
-
-                <span
-                  style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 14,
-                    fontWeight: 600,
-                  }}
-                >
-                  {usd(o.amount)}
-                </span>
-
-                <span
-                  style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10,
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: ".08em",
-                    color: st.color,
-                    background: st.bg,
-                    border: `1px solid ${st.border}`,
-                    borderRadius: 6,
-                    padding: "6px 10px",
-                  }}
-                >
-                  {st.label}
-                </span>
-
-                {o.status === "completed" && o.fulfillment === "export" && (
-                  <a
-                    href={`/api/marketplace/purchases/${o._id}/download`}
-                    download
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 10,
-                      fontWeight: 600,
-                      textTransform: "uppercase",
-                      letterSpacing: ".08em",
-                      color: "#e8f0e4",
-                      border: "1px solid #24301f",
-                      background: "#0b100d",
-                      borderRadius: 6,
-                      padding: "6px 10px",
-                      textDecoration: "none",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 6,
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 16 16"
-                      width="12"
-                      height="12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden="true"
-                    >
-                      <path d="M8 2v8M4.8 6.9 8 10.1l3.2-3.2M3 13h10" />
-                    </svg>
-                    Download bundle
-                  </a>
-                )}
+        {paid && (
+          <FolioControls
+            orderId={p._id}
+            fulfillment={p.fulfillment}
+            paid={paid}
+            maskedKey={p.key && !p.key.revoked ? p.key.maskedKey : null}
+            apiUrl={PUBLIC_API}
+          >
+            {hosted ? (
+              <div className="note moss">
+                <p>
+                  <b>Served live from your Folium.</b> Edit content in your dashboard and this site
+                  updates on the next load, with no rebuild. Its key only <b>reads</b> what your
+                  portfolio already shows publicly.
+                  {checked && <> Last health check {checked}.</>}
+                </p>
               </div>
-            );
-          })}
+            ) : (
+              <div className="note quiet">
+                <p>
+                  Put your read-only key in the bundle&apos;s config and edits in Folium still update
+                  it live, because content is fetched in the browser. <b>Folium can&apos;t monitor a
+                  site you host</b>, so there&apos;s no uptime here.
+                </p>
+              </div>
+            )}
+          </FolioControls>
+        )}
+        {p.status === "pending" && (
+          <div className="note sap">
+            <p>
+              <b>We haven&apos;t confirmed this payment yet.</b> If you completed it, this updates
+              within a minute. Nothing goes live until it does.
+            </p>
+          </div>
+        )}
+        {(p.status === "failed" || p.status === "refunded") && (
+          <div className="note quiet">
+            <p>
+              {p.status === "failed"
+                ? "The payment didn't go through, so nothing was provisioned. You weren't charged."
+                : "This purchase was refunded. Its key is revoked and any hosted site is offline."}
+            </p>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default async function BuyerPurchasesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const { checkout } = await searchParams;
+  const purchases = (await fetchWithSession<Purchase[]>("/api/v1/marketplace/my-purchases")) ?? [];
+  const owned = purchases.filter((p) => p.status === "completed");
+  const hostedCount = owned.filter((p) => p.fulfillment === "hosted").length;
+  const selfCount = owned.length - hostedCount;
+
+  // Hosted first, then the rest; newest first within each (API order).
+  const ordered = [
+    ...purchases.filter((p) => p.fulfillment === "hosted"),
+    ...purchases.filter((p) => p.fulfillment !== "hosted"),
+  ];
+
+  return (
+    <div className="pf">
+      <section className="pagehead">
+        <div>
+          <h1>Your portfolios</h1>
+          <p className="sub">
+            {owned.length ? (
+              <>
+                <b>
+                  {owned.length} design{owned.length === 1 ? "" : "s"}
+                </b>{" "}
+                · {hostedCount} platform-hosted, {selfCount} self-hosted · fed by your Folium
+              </>
+            ) : (
+              "Designs you buy show up here, hosted or ready to download."
+            )}
+          </p>
+        </div>
+        <Link className="browse" href="/marketplace">
+          Browse the catalogue →
+        </Link>
+      </section>
+
+      {checkout === "pending" && (
+        <div className="note sap" role="status">
+          <p>
+            <b>Payment received, confirming with the provider.</b> Your purchase will switch to live
+            in a moment. Refresh if it doesn&apos;t.
+          </p>
+        </div>
+      )}
+      {checkout === "failed" && (
+        <div className="note sap" role="status">
+          <p>
+            <b>That payment didn&apos;t go through.</b> You weren&apos;t charged. You can try again
+            from the listing.
+          </p>
         </div>
       )}
 
-      <p
-        style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: 10.5,
-          color: "#6f8168",
-          marginTop: 24,
-        }}
-      >
-        Masked key rows + hosted-site health land with the dashboard polish pass.
-      </p>
+      <div className="folios">
+        <div className="grid">
+          {ordered.map((p, i) => (
+            <div key={p._id} className={i === 0 && p.fulfillment === "hosted" ? "c12" : "c8"}>
+              <Folio p={p} />
+            </div>
+          ))}
+          <Link className="folio-empty c4" href="/marketplace">
+            <span className="plus" aria-hidden="true">
+              +
+            </span>
+            <h3>{purchases.length ? "Buy another design" : "Find your first design"}</h3>
+            <p>
+              {purchases.length
+                ? "Add a second portfolio or swap in a fresh look, all served from your Folium."
+                : "Reviewed portfolio designs, hosted for you or exported to run anywhere."}
+            </p>
+            <span className="catlink">Browse the catalogue →</span>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
