@@ -398,8 +398,8 @@ export default async function Home() {
           <p>© {new Date().getFullYear()} Onyedikachi Onu · st—pardon</p>
           <p>
             content served by{" "}
-            <span className="text-accent">Folium</span> · self-hosted headless
-            CMS
+            <span className="text-accent">Folium</span> · headless CMS for
+            portfolios
           </p>
         </div>
       </footer>
